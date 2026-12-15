@@ -14,7 +14,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download --repo adeelahmad/fusion.app --pattern 'fusion-Linux-X64.tar.gz' --dir fusion-dl
+          tag=$(gh release list --repo adeelahmad/fusion.app --limit 1 --json tagName --jq '.[0].tagName')
+          gh release download "$tag" --repo adeelahmad/fusion.app --pattern 'fusion-Linux-X64.tar.gz' --dir fusion-dl
           tar -xzf fusion-dl/*.tar.gz -C fusion-dl
           echo "$PWD/$(dirname "$(find fusion-dl -type f -name fusion | head -n1)")" >> "$GITHUB_PATH"
       - name: Check the registry
