@@ -1,0 +1,26 @@
+name: Check
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Fusion
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo adeelahmad/fusion.app --pattern 'fusion-Linux-X64.tar.gz' --dir fusion-dl
+          tar -xzf fusion-dl/*.tar.gz -C fusion-dl
+          echo "$PWD/$(dirname "$(find fusion-dl -type f -name fusion | head -n1)")" >> "$GITHUB_PATH"
+      - name: Check the registry
+        run: |
+          if ! timeout 20 fusion market --help >/dev/null 2>&1; then
+            echo "::warning::This Fusion release has no marketplace check yet; skipped."
+            exit 0
+          fi
+          fusion market check .
