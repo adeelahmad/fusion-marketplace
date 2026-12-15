@@ -20,7 +20,7 @@ jobs:
           echo "$PWD/$(dirname "$(find fusion-dl -type f -name fusion | head -n1)")" >> "$GITHUB_PATH"
       - name: Check the registry
         run: |
-          if ! timeout 20 fusion market --help >/dev/null 2>&1; then
+          if ! timeout 20 fusion market check 2>&1 | grep -q 'fusion market check <registry-folder>'; then
             echo "::warning::This Fusion release has no marketplace check yet; skipped."
             exit 0
           fi
